@@ -10,7 +10,7 @@ web/
 mobile/
 ```
 
-Diferente do DecisionTrace, este projeto tem **autenticação real**, **relacionamentos N:N**, **ordenação persistida** e **atualização em tempo real via WebSocket**. O foco é arquitetura, modelagem de dados relacional, segurança e sincronização de estado entre múltiplos clientes.
+Este projeto tem **autenticação real**, **relacionamentos N:N**, **ordenação persistida** e **atualização em tempo real via WebSocket**. O foco é arquitetura, modelagem de dados relacional, segurança e sincronização de estado entre múltiplos clientes.
 
 ## Objetivo do projeto
 
@@ -27,6 +27,7 @@ Maria, que está com o board aberto ao mesmo tempo, vê o card aparecer instanta
 ## Stack sugerida
 
 ### API
+
 - Node.js 20+
 - Fastify
 - PostgreSQL
@@ -37,6 +38,7 @@ Maria, que está com o board aberto ao mesmo tempo, vê o card aparecer instanta
 - Redis (opcional, para cache e fila de notificações)
 
 ### Web
+
 - React + Vite
 - React Router
 - Zustand ou Context API (gerenciamento de estado para o board em tempo real)
@@ -46,6 +48,7 @@ Maria, que está com o board aberto ao mesmo tempo, vê o card aparecer instanta
 - Axios
 
 ### Mobile
+
 - React Native + Expo
 - Expo Router
 - socket.io-client
@@ -164,39 +167,44 @@ Use **fractional indexing**: ao inserir um item entre a posição 1000 e 2000, s
 
 Eventos que devem ser emitidos e ouvidos via Socket.io:
 
-| Evento | Quando disparar |
-|--------|------------------|
-| `card:created` | Um card é criado em uma lista |
-| `card:updated` | Um card é editado (título, descrição, prazo, responsável) |
-| `card:moved` | Um card muda de lista ou de posição |
-| `card:deleted` | Um card é removido |
-| `list:created` | Uma lista é criada |
-| `list:moved` | Uma lista muda de posição |
-| `member:joined` | Um usuário é adicionado ao board |
+| Evento          | Quando disparar                                           |
+| --------------- | --------------------------------------------------------- |
+| `card:created`  | Um card é criado em uma lista                             |
+| `card:updated`  | Um card é editado (título, descrição, prazo, responsável) |
+| `card:moved`    | Um card muda de lista ou de posição                       |
+| `card:deleted`  | Um card é removido                                        |
+| `list:created`  | Uma lista é criada                                        |
+| `list:moved`    | Uma lista muda de posição                                 |
+| `member:joined` | Um usuário é adicionado ao board                          |
 
 Cada usuário conectado deve entrar em uma "sala" (room) correspondente ao `boardId` que está visualizando, para que eventos de um board não vazem para usuários em outro board.
 
 ## Regras de validação
 
 ### User
+
 - `nome`: mínimo 2 caracteres
 - `email`: formato válido, único no banco
 - `senha`: mínimo 8 caracteres, ao menos 1 número (validar na criação, nunca retornar o hash na resposta)
 
 ### Board
+
 - `titulo`: mínimo 3 caracteres
 - `cor`: formato hexadecimal válido
 
 ### List
+
 - `titulo`: mínimo 1 caractere
 - `posicao`: número, gerado/recalculado no servidor
 
 ### Card
+
 - `titulo`: mínimo 1 caractere
 - `label`: enum `["bug", "feature", "melhoria", "nenhuma"]`
 - `responsavelId`: se informado, deve ser um `BoardMember` válido daquele board
 
 ### Comment
+
 - `texto`: mínimo 1 caractere
 
 ## Regras de consistência
@@ -214,6 +222,7 @@ Cada usuário conectado deve entrar em uma "sala" (room) correspondente ao `boar
 ## Rotas da API
 
 ### Auth
+
 ```
 POST   /auth/register
 POST   /auth/login
@@ -222,6 +231,7 @@ GET    /auth/me
 ```
 
 ### Workspaces
+
 ```
 GET    /workspaces
 POST   /workspaces
@@ -231,6 +241,7 @@ DELETE /workspaces/:idworkspace
 ```
 
 ### Boards
+
 ```
 GET    /workspaces/:idworkspace/boards
 POST   /workspaces/:idworkspace/boards
@@ -240,6 +251,7 @@ DELETE /boards/:idboard
 ```
 
 ### Membros
+
 ```
 GET    /boards/:idboard/members
 POST   /boards/:idboard/members
@@ -247,6 +259,7 @@ DELETE /boards/:idboard/members/:iduser
 ```
 
 ### Lists
+
 ```
 GET    /boards/:idboard/lists
 POST   /boards/:idboard/lists
@@ -255,6 +268,7 @@ DELETE /lists/:idlist
 ```
 
 ### Cards
+
 ```
 GET    /lists/:idlist/cards
 POST   /lists/:idlist/cards
@@ -265,6 +279,7 @@ DELETE /cards/:idcard
 ```
 
 ### Comments
+
 ```
 GET    /cards/:idcard/comments
 POST   /cards/:idcard/comments
@@ -278,9 +293,7 @@ DELETE /comments/:idcomment
   "error": {
     "code": "VALIDATION_ERROR",
     "message": "Dados inválidos",
-    "details": [
-      { "field": "email", "message": "formato inválido" }
-    ]
+    "details": [{ "field": "email", "message": "formato inválido" }]
   }
 }
 ```
