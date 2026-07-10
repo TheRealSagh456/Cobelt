@@ -1,7 +1,12 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { registerSchema } from '../schemas/registerSchema.js';
-import { loginService, registerService } from '../services/authService.js';
+import {
+  loginService,
+  meService,
+  registerService,
+} from '../services/authService.js';
 import { loginSchema } from '../schemas/loginSchema.js';
+import { meSchema } from '../schemas/meSchema.js';
 
 export async function register(request: FastifyRequest, reply: FastifyReply) {
   const data = registerSchema.parse(request.body);
@@ -31,4 +36,12 @@ export async function login(request: FastifyRequest, reply: FastifyReply) {
     user,
     token,
   });
+}
+
+export async function me(request: FastifyRequest, reply: FastifyReply) {
+  const data = meSchema.parse(request.user);
+
+  const { user } = await meService(data.sub);
+
+  return reply.status(200).send(user);
 }

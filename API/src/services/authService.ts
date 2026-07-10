@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { AppError } from '../libs/AppError.js';
+import { AppError } from '../error/AppError.js';
 import { prisma } from '../libs/prisma.js';
-import { email } from 'zod';
 
 export async function registerService(data: {
   nome: string;
@@ -15,7 +14,7 @@ export async function registerService(data: {
   });
 
   if (takenEmail) {
-    throw new AppError(409, 'CONFLICT', 'Email already taken');
+    throw new AppError(409, 'CONFLICT', 'Email já registrado');
   }
 
   const hashedPassword = await bcrypt.hash(data.password, 12);
@@ -49,6 +48,24 @@ export async function loginService(data: { email: string; password: string }) {
 
   if (!isPasswordValid) {
     throw new AppError(401, 'INVALID', 'Credenciais inválidas');
+  }
+
+  const { passwordHash, ...safeUser } = user;
+
+  return {
+    user: safeUser,
+  };
+}
+
+export async function meService(id: string) {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!user) {
+    throw new AppError(404, 'NOT_FOUND', 'Usuário não encontrado');
   }
 
   const { passwordHash, ...safeUser } = user;
