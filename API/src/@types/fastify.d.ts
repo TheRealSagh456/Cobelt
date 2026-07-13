@@ -1,10 +1,8 @@
-import 'fastify';
+import '@fastify/jwt';
 
-declare module 'fastify' {
-  interface FastifyRequest {
-    user: {
-      email: string;
-      sub: string;
-    };
+declare module '@fastify/jwt' {
+  interface FastifyJWT {
+    payload: { email: string; sub: string };
+    user: { email: string; sub: string; iat: number };
   }
 }
